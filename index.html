@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Is My Loved One Confused? — Delirium Recognition Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --navy: #1a2e44;
+  --navy-mid: #2c4a6e;
+  --blue: #3b7dd8;
+  --blue-light: #e8f1fb;
+  --teal: #2a9d8f;
+  --teal-light: #e0f5f3;
+  --amber: #e76f00;
+  --amber-light: #fff3e0;
+  --red: #c0392b;
+  --red-light: #fdecea;
+  --green: #27ae60;
+  --green-light: #e8f8ef;
+  --text: #1a1a2e;
+  --text-mid: #4a5568;
+  --text-light: #718096;
+  --border: #e2e8f0;
+  --bg: #f7f9fc;
+  --white: #ffffff;
+  --radius: 14px;
+  --radius-sm: 8px;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  font-weight: 400;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.shell {
+  max-width: 700px;
+  margin: 0 auto;
+  min-height: 100vh;
+  background: var(--white);
+  box-shadow: 0 0 80px rgba(0,0,0,0.07);
+}
+
+/* Header */
+.header {
+  background: var(--navy);
+  padding: 28px 32px 24px;
+}
+
+.header-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.header-icon {
+  width: 48px;
+  height: 48px;
+  background: rgba(255,255,255,0.12);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.header-title h1 {
+  font-family: 'Lora', serif;
+  font-size: 22px;
+  font-weight: 600;
+  color: white;
+  line-height: 1.3;
+}
+
+.header-title p {
+  font-size: 13px;
+  color: rgba(255,255,255,0.55);
+  margin-top: 4px;
+}
+
+.progress-track {
+  display: flex;
+  gap: 5px;
+}
+
+.prog-dot {
+  height: 3px;
+  flex: 1;
+  background: rgba(255,255,255,0.2);
+  border-radius: 2px;
+  transition: background 0.35s;
+}
+.prog-dot.done { background: var(--teal); }
+.prog-dot.active { background: rgba(255,255,255,0.65); }
+
+/* Screens */
+.screen { display: none; }
+.screen.active { display: block; }
+
+.body { padding: 28px 32px; }
+
+.screen-label {
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--teal);
+  margin-bottom: 8px;
+}
+
+.screen-title {
+  font-family: 'Lora', serif;
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.3;
+  margin-bottom: 8px;
+}
+
+.screen-sub {
+  font-size: 14px;
+  color: var(--text-mid);
+  line-height: 1.65;
+  margin-bottom: 24px;
+}
+
+/* Info box */
+.info-box {
+  background: var(--blue-light);
+  border-left: 3px solid var(--blue);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  padding: 14px 18px;
+  margin-bottom: 20px;
+  font-size: 14px;
+  color: var(--navy-mid);
+  line-height: 1.6;
+}
+
+.info-box strong { font-weight: 500; color: var(--navy); }
+
+/* Question card */
+.q-card {
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: 14px;
+  transition: border-color 0.2s;
+}
+
+.q-card.answered { border-color: var(--teal); }
+
+.q-num {
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--text-light);
+  margin-bottom: 8px;
+}
+
+.q-text {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text);
+  line-height: 1.55;
+  margin-bottom: 6px;
+}
+
+.q-hint {
+  font-size: 13px;
+  color: var(--text-light);
+  font-style: italic;
+  margin-bottom: 14px;
+  line-height: 1.5;
+}
+
+.opts { display: flex; flex-direction: column; gap: 8px; }
+
+.opt {
+  background: var(--bg);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 11px 16px 11px 42px;
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  color: var(--text-mid);
+  cursor: pointer;
+  text-align: left;
+  position: relative;
+  transition: all 0.15s;
+}
+
+.opt::before {
+  content: '';
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border);
+  background: white;
+  transition: all 0.15s;
+}
+
+.opt:hover { border-color: var(--teal); color: var(--text); }
+.opt:hover::before { border-color: var(--teal); }
+
+.opt.sel {
+  border-color: var(--teal);
+  background: var(--teal-light);
+  color: var(--navy);
+  font-weight: 500;
+}
+
+.opt.sel::before {
+  background: var(--teal);
+  border-color: var(--teal);
+  box-shadow: inset 0 0 0 3px white;
+}
+
+/* Footer nav */
+.footer {
+  padding: 20px 32px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  gap: 10px;
+  background: white;
+  position: sticky;
+  bottom: 0;
+}
+
+.btn-main {
+  background: var(--navy);
+  color: white;
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 13px 24px;
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  flex: 1;
+  transition: background 0.15s;
+}
+
+.btn-main:hover { background: var(--navy-mid); }
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text-mid);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 13px 20px;
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+
+.btn-ghost:hover { border-color: var(--text-mid); color: var(--text); }
+
+/* Results */
+.alert-banner {
+  border-radius: var(--radius);
+  padding: 20px 22px;
+  margin-bottom: 20px;
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+.alert-banner.red { background: var(--red-light); border: 1.5px solid #f5c6c2; }
+.alert-banner.amber { background: var(--amber-light); border: 1.5px solid #ffd59e; }
+.alert-banner.green { background: var(--green-light); border: 1.5px solid #a8e6c3; }
+
+.alert-icon {
+  font-size: 26px;
+  flex-shrink: 0;
+  line-height: 1;
+  margin-top: 2px;
+}
+
+.alert-label {
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 4px;
+}
+
+.alert-banner.red .alert-label { color: var(--red); }
+.alert-banner.amber .alert-label { color: var(--amber); }
+.alert-banner.green .alert-label { color: var(--green); }
+
+.alert-title {
+  font-family: 'Lora', serif;
+  font-size: 19px;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.3;
+}
+
+.result-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  margin-bottom: 14px;
+}
+
+.rc-head {
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  padding: 11px 18px;
+  font-size: 12px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--text-light);
+}
+
+.rc-body { padding: 16px 18px; }
+
+.rc-body p {
+  font-size: 14px;
+  color: var(--text-mid);
+  line-height: 1.7;
+}
+
+.action-item {
+  display: flex;
+  gap: 12px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--border);
+  align-items: flex-start;
+}
+
+.action-item:last-child { border-bottom: none; }
+
+.action-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-top: 6px;
+  flex-shrink: 0;
+}
+
+.action-dot.red { background: var(--red); }
+.action-dot.amber { background: var(--amber); }
+.action-dot.green { background: var(--green); }
+.action-dot.blue { background: var(--blue); }
+
+.action-text {
+  font-size: 14px;
+  color: var(--text-mid);
+  line-height: 1.6;
+}
+
+.action-text strong { color: var(--text); font-weight: 500; }
+
+/* Log section */
+.log-entry {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+  margin-bottom: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.log-date { font-size: 13px; font-weight: 500; color: var(--text); }
+.log-level { font-size: 12px; padding: 3px 10px; border-radius: 20px; font-weight: 500; }
+.log-level.red { background: var(--red-light); color: var(--red); }
+.log-level.amber { background: var(--amber-light); color: var(--amber); }
+.log-level.green { background: var(--green-light); color: var(--green); }
+
+.log-note { font-size: 13px; color: var(--text-light); margin-top: 3px; }
+
+.empty-log {
+  text-align: center;
+  padding: 32px 20px;
+  color: var(--text-light);
+  font-size: 14px;
+}
+
+/* Type explainer */
+.type-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.type-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+}
+
+.type-card h4 {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text);
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.type-badge {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-weight: 500;
+}
+
+.type-badge.hyper { background: var(--red-light); color: var(--red); }
+.type-badge.hypo { background: var(--blue-light); color: var(--navy-mid); }
+
+.type-card ul { padding-left: 16px; }
+.type-card li { font-size: 13px; color: var(--text-mid); line-height: 1.6; }
+
+/* Note box */
+.note-area {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  color: var(--text);
+  resize: vertical;
+  min-height: 80px;
+  background: var(--bg);
+  margin-top: 10px;
+}
+
+.note-area:focus { outline: none; border-color: var(--teal); }
+
+.copy-btn {
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 8px 14px;
+  font-family: 'Inter', sans-serif;
+  font-size: 13px;
+  color: var(--text-mid);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.15s;
+  margin-top: 8px;
+}
+
+.copy-btn:hover { background: var(--bg); }
+.copy-btn.copied { color: var(--green); border-color: var(--green); }
+
+.ua-footer {
+  background: var(--navy);
+  padding: 18px 32px;
+  text-align: center;
+}
+
+.ua-footer p {
+  font-size: 11px;
+  color: rgba(255,255,255,0.35);
+  line-height: 1.6;
+}
+
+/* Tab bar for log/check */
+.tab-bar {
+  display: flex;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 20px;
+}
+
+.tab {
+  flex: 1;
+  padding: 12px;
+  background: transparent;
+  border: none;
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  color: var(--text-light);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  transition: all 0.15s;
+}
+
+.tab.active { color: var(--navy); border-bottom-color: var(--navy); font-weight: 500; }
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+@media (max-width: 500px) {
+  .body { padding: 20px; }
+  .footer { padding: 16px 20px; }
+  .header { padding: 20px; }
+  .type-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <div class="header">
+    <div class="header-top">
+      <div class="header-icon">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+        </svg>
+      </div>
+      <div class="header-title">
+        <h1>Is my loved one confused?</h1>
+        <p>A delirium recognition guide for families · UA College of Medicine – Phoenix</p>
+      </div>
+    </div>
+    <div class="progress-track">
+      <div class="prog-dot active" id="pd1"></div>
+      <div class="prog-dot" id="pd2"></div>
+      <div class="prog-dot" id="pd3"></div>
+      <div class="prog-dot" id="pd4"></div>
+    </div>
+  </div>
+
+  <!-- Screen 1: Welcome -->
+  <div class="screen active" id="s1">
+    <div class="body">
+      <div class="screen-label">Getting started</div>
+      <h2 class="screen-title">You know your loved one best</h2>
+      <p class="screen-sub">If something seems "off" after a hospital stay or illness, this guide can help you figure out what's happening — and what to do next.</p>
+
+      <div class="info-box">
+        <strong>What is delirium?</strong> Delirium is a sudden change in mental state — confusion, unusual behavior, or being "out of it" — that is caused by a medical condition. It is <em>not</em> the same as dementia, and it is often treatable. It affects up to 1 in 3 older adults after a hospital stay.
+      </div>
+
+      <div class="type-grid">
+        <div class="type-card">
+          <h4><span class="type-badge hyper">Hyperactive</span></h4>
+          <ul>
+            <li>Agitated or restless</li>
+            <li>Picking at clothes or tubes</li>
+            <li>Seeing things not there</li>
+            <li>Refusing care</li>
+            <li>Very unlike themselves</li>
+          </ul>
+        </div>
+        <div class="type-card">
+          <h4><span class="type-badge hypo">Hypoactive</span></h4>
+          <ul>
+            <li>Unusually drowsy</li>
+            <li>Hard to wake up</li>
+            <li>Staring into space</li>
+            <li>Not responding normally</li>
+            <li>Much quieter than usual</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="info-box">
+        <strong>Important:</strong> Hypoactive delirium is the most common type — and the most missed. A loved one who seems "just sleepy" after surgery may actually be delirious.
+      </div>
+    </div>
+    <div class="footer">
+      <button class="btn-main" onclick="go(2)">Start the check-in →</button>
+    </div>
+  </div>
+
+  <!-- Screen 2: FAM-CAM questions -->
+  <div class="screen" id="s2">
+    <div class="body">
+      <div class="screen-label">Step 1 of 2 — Recognition</div>
+      <h2 class="screen-title">Today's check-in</h2>
+      <p class="screen-sub">Answer based on what you're seeing <em>right now</em>, compared to how your loved one normally is.</p>
+
+      <div class="q-card" id="qc1">
+        <div class="q-num">Question 1 of 5</div>
+        <div class="q-text">Did the confusion come on suddenly — over hours or a day or two?</div>
+        <div class="q-hint">Delirium appears fast. Dementia develops slowly over months or years.</div>
+        <div class="opts">
+          <button class="opt" onclick="pick(this,'q1','yes')">Yes — this came on suddenly</button>
+          <button class="opt" onclick="pick(this,'q1','no')">No — this has been gradual over weeks or months</button>
+          <button class="opt" onclick="pick(this,'q1','unsure')">I'm not sure</button>
+        </div>
+      </div>
+
+      <div class="q-card" id="qc2">
+        <div class="q-num">Question 2 of 5</div>
+        <div class="q-text">Is your loved one having trouble paying attention?</div>
+        <div class="q-hint">For example: easily distracted, losing track of a conversation, not following what you're saying, or staring blankly.</div>
+        <div class="opts">
+          <button class="opt" onclick="pick(this,'q2','yes')">Yes — noticeably worse than usual</button>
+          <button class="opt" onclick="pick(this,'q2','no')">No — attention seems normal for them</button>
+          <button class="opt" onclick="pick(this,'q2','unsure')">Not sure</button>
+        </div>
+      </div>
+
+      <div class="q-card" id="qc3">
+        <div class="q-num">Question 3 of 5</div>
+        <div class="q-text">Is their thinking disorganized or confused?</div>
+        <div class="q-hint">For example: rambling or incoherent speech, saying things that don't make sense, or jumping between topics with no connection.</div>
+        <div class="opts">
+          <button class="opt" onclick="pick(this,'q3','yes')">Yes — they seem confused or disorganized</button>
+          <button class="opt" onclick="pick(this,'q3','no')">No — they seem clear and coherent</button>
+          <button class="opt" onclick="pick(this,'q3','unsure')">Not sure</button>
+        </div>
+      </div>
+
+      <div class="q-card" id="qc4">
+        <div class="q-num">Question 4 of 5</div>
+        <div class="q-text">Is their level of alertness altered?</div>
+        <div class="q-hint">This includes being much more drowsy or hard to wake (hypoactive), OR much more agitated and restless than normal (hyperactive).</div>
+        <div class="opts">
+          <button class="opt" onclick="pick(this,'q4','drowsy')">Yes — more drowsy / hard to wake</button>
+          <button class="opt" onclick="pick(this,'q4','agitated')">Yes — more agitated / restless / hyperactive</button>
+          <button class="opt" onclick="pick(this,'q4','no')">No — alertness seems normal</button>
+        </div>
+      </div>
+
+      <div class="q-card" id="qc5">
+        <div class="q-num">Question 5 of 5</div>
+        <div class="q-text">Does the confusion come and go throughout the day?</div>
+        <div class="q-hint">Delirium often fluctuates — they may seem fine in the morning and confused in the evening, or have moments of clarity then become confused again.</div>
+        <div class="opts">
+          <button class="opt" onclick="pick(this,'q5','yes')">Yes — it comes and goes</button>
+          <button class="opt" onclick="pick(this,'q5','no')">No — it is constant</button>
+          <button class="opt" onclick="pick(this,'q5','unsure')">Not sure</button>
+        </div>
+      </div>
+    </div>
+    <div class="footer">
+      <button class="btn-ghost" onclick="go(1)">Back</button>
+      <button class="btn-main" onclick="go(3)">Continue →</button>
+    </div>
+  </div>
+
+  <!-- Screen 3: Urgency factors -->
+  <div class="screen" id="s3">
+    <div class="body">
+      <div class="screen-label">Step 2 of 2 — Urgency check</div>
+      <h2 class="screen-title">Any of these happening?</h2>
+      <p class="screen-sub">Check all that apply right now. These help determine how urgent the situation is.</p>
+
+      <div class="q-card">
+        <div class="q-text">Physical symptoms alongside the confusion</div>
+        <div class="opts">
+          <button class="opt" onclick="pickMulti(this,'urg_fever')">Fever or chills</button>
+          <button class="opt" onclick="pickMulti(this,'urg_fall')">Recent fall or head injury</button>
+          <button class="opt" onclick="pickMulti(this,'urg_breath')">Difficulty breathing</button>
+          <button class="opt" onclick="pickMulti(this,'urg_pain')">Severe pain they can't communicate well</button>
+          <button class="opt" onclick="pickMulti(this,'urg_none_phys')">None of these</button>
+        </div>
+      </div>
+
+      <div class="q-card">
+        <div class="q-text">Safety concerns</div>
+        <div class="opts">
+          <button class="opt" onclick="pickMulti(this,'urg_unsafe')">They cannot safely care for themselves right now</button>
+          <button class="opt" onclick="pickMulti(this,'urg_meds')">They've missed medications or taken the wrong dose</button>
+          <button class="opt" onclick="pickMulti(this,'urg_worse')">Symptoms are getting worse, not better</button>
+          <button class="opt" onclick="pickMulti(this,'urg_none_safe')">None of these</button>
+        </div>
+      </div>
+
+      <div class="q-card">
+        <div class="q-text">Do you know if any of these might be causing it?</div>
+        <div class="opts">
+          <button class="opt" onclick="pickMulti(this,'cause_uti')">Possible infection (UTI, pneumonia, etc.)</button>
+          <button class="opt" onclick="pickMulti(this,'cause_meds')">New medication or recent medication change</button>
+          <button class="opt" onclick="pickMulti(this,'cause_dehydration')">Not drinking enough / dehydration</button>
+          <button class="opt" onclick="pickMulti(this,'cause_sleep')">Severe sleep deprivation</button>
+          <button class="opt" onclick="pickMulti(this,'cause_unknown')">I don't know the cause</button>
+        </div>
+      </div>
+    </div>
+    <div class="footer">
+      <button class="btn-ghost" onclick="go(2)">Back</button>
+      <button class="btn-main" onclick="calcAndShow()">See recommendations →</button>
+    </div>
+  </div>
+
+  <!-- Screen 4: Results + Log -->
+  <div class="screen" id="s4">
+    <div class="body">
+      <div class="screen-label">Results</div>
+      <h2 class="screen-title">What to do now</h2>
+
+      <div id="result-banner"></div>
+
+      <div class="tab-bar">
+        <button class="tab active" onclick="switchTab('actions')">What to do</button>
+        <button class="tab" onclick="switchTab('log')">Daily log</button>
+        <button class="tab" onclick="switchTab('note')">Doctor note</button>
+      </div>
+
+      <div class="tab-panel active" id="tab-actions">
+        <div id="action-content"></div>
+      </div>
+
+      <div class="tab-panel" id="tab-log">
+        <p style="font-size:14px;color:var(--text-mid);margin-bottom:16px;line-height:1.6">Keep a daily record to share with your doctor. Each check-in you complete will appear here.</p>
+        <div id="log-list"></div>
+        <button class="btn-main" style="margin-top:12px;border-radius:8px" onclick="saveToLog()">Save today's check-in to log</button>
+      </div>
+
+      <div class="tab-panel" id="tab-note">
+        <p style="font-size:14px;color:var(--text-mid);margin-bottom:14px;line-height:1.6">Use this summary when calling your doctor or visiting the clinic. You can edit it before copying.</p>
+        <textarea class="note-area" id="doctor-note"></textarea>
+        <button class="copy-btn" id="copy-note-btn" onclick="copyNote()">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+          Copy for doctor visit
+        </button>
+      </div>
+    </div>
+    <div class="footer">
+      <button class="btn-ghost" onclick="resetAll()">New check-in</button>
+      <button class="btn-main" onclick="window.print()">Print / save</button>
+    </div>
+  </div>
+
+  <div class="ua-footer">
+    <p>University of Arizona College of Medicine – Phoenix · Section of Geriatrics<br>
+    Based on the Family Confusion Assessment Method (FAM-CAM) · For caregiver use only<br>
+    This tool does not replace medical advice. If in doubt, call your doctor or 911.</p>
+  </div>
+</div>
+
+<script>
+const A = {};
+const multiA = {};
+const logEntries = [];
+
+function go(n) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('s' + n).classList.add('active');
+  for (let i = 1; i <= 4; i++) {
+    const d = document.getElementById('pd' + i);
+    d.className = 'prog-dot';
+    if (i < n) d.classList.add('done');
+    else if (i === n) d.classList.add('active');
+  }
+  window.scrollTo(0, 0);
+}
+
+function pick(btn, key, val) {
+  A[key] = val;
+  const grp = btn.closest('.opts');
+  grp.querySelectorAll('.opt').forEach(b => b.classList.remove('sel'));
+  btn.classList.add('sel');
+  btn.closest('.q-card').classList.add('answered');
+}
+
+function pickMulti(btn, key) {
+  if (key.includes('none')) {
+    const grp = btn.closest('.opts');
+    grp.querySelectorAll('.opt').forEach(b => {
+      b.classList.remove('sel');
+      const k = b.getAttribute('onclick').match(/'([^']+)'\)/)?.[1];
+      if (k) delete multiA[k];
+    });
+  } else {
+    const noneKey = key.includes('phys') ? null : key.replace(/urg_\w+/, 'urg_none_safe').replace(/cause_\w+/, 'cause_unknown');
+    if (noneKey) {
+      const noneBtn = btn.closest('.opts').querySelector(`[onclick*="${noneKey}"]`);
+      if (noneBtn) { noneBtn.classList.remove('sel'); delete multiA[noneKey]; }
+    }
+  }
+  if (btn.classList.contains('sel')) { btn.classList.remove('sel'); delete multiA[key]; }
+  else { btn.classList.add('sel'); multiA[key] = true; }
+}
+
+function getRiskLevel() {
+  const q1 = A['q1'];
+  const q2 = A['q2'];
+  const q3 = A['q3'];
+  const q4 = A['q4'];
+  const urgent = multiA['urg_fever'] || multiA['urg_fall'] || multiA['urg_breath'] || multiA['urg_pain'] || multiA['urg_unsafe'] || multiA['urg_worse'];
+  const coreDelirium = (q1 === 'yes' || q1 === 'unsure') && (q2 === 'yes') && (q3 === 'yes' || q4 !== 'no');
+
+  if (urgent && coreDelirium) return 'red';
+  if (coreDelirium) return 'amber';
+  if (q2 === 'yes' || q3 === 'yes' || q4 !== 'no') return 'amber';
+  return 'green';
+}
+
+function calcAndShow() {
+  const level = getRiskLevel();
+  renderResults(level);
+  go(4);
+}
+
+function renderResults(level) {
+  const now = new Date().toLocaleDateString('en-US', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+
+  const banners = {
+    red: `<div class="alert-banner red"><div class="alert-icon">⚠️</div><div><div class="alert-label">Urgent — seek care today</div><div class="alert-title">Signs of delirium are present with concerning symptoms</div></div></div>`,
+    amber: `<div class="alert-banner amber"><div class="alert-icon">🔔</div><div><div class="alert-label">Contact your doctor today</div><div class="alert-title">Signs of possible delirium — medical evaluation needed</div></div></div>`,
+    green: `<div class="alert-banner green"><div class="alert-icon">✓</div><div><div class="alert-label">Continue monitoring</div><div class="alert-title">No clear signs of delirium right now — keep watching</div></div></div>`
+  };
+
+  const actions = {
+    red: [
+      { color:'red', text:'<strong>Call 911 or go to the ER now</strong> if your loved one is unsafe, cannot breathe properly, or had a fall with possible head injury.' },
+      { color:'red', text:'<strong>Call their doctor immediately</strong> even if it\'s after hours — leave an urgent message or use the after-hours line.' },
+      { color:'amber', text:'<strong>Do not leave them alone</strong> until you\'ve spoken with a medical professional.' },
+      { color:'amber', text:'<strong>Bring their medication list</strong> to any clinic or ER visit — medication changes are a common cause.' },
+      { color:'blue', text:'<strong>Stay calm and reassure them.</strong> Say their name, tell them where they are, and that they are safe. Speak slowly and simply.' }
+    ],
+    amber: [
+      { color:'amber', text:'<strong>Call their doctor today</strong> — do not wait for the next scheduled appointment. Describe exactly what you\'ve been observing.' },
+      { color:'amber', text:'<strong>Monitor for worsening</strong> — if confusion gets significantly worse or they become unsafe, go to the ER.' },
+      { color:'blue', text:'<strong>Check the basics:</strong> Are they drinking enough water? Have they had any new medications? Are they sleeping at night?' },
+      { color:'blue', text:'<strong>Reorient gently.</strong> Remind them of the date, where they are, and what\'s happening. Use a clock and calendar they can see.' },
+      { color:'green', text:'<strong>Keep a log</strong> using this tool — track when symptoms appear, how long they last, and what seems to help or worsen them.' }
+    ],
+    green: [
+      { color:'green', text:'<strong>Keep checking in daily</strong> using this tool, especially for the first 30 days after a hospital discharge.' },
+      { color:'blue', text:'<strong>Watch for changes.</strong> Delirium can appear and disappear quickly — one clear morning does not mean it\'s resolved.' },
+      { color:'blue', text:'<strong>Encourage good basics:</strong> hydration, regular meals, glasses and hearing aids if they use them, and a consistent day/night routine.' },
+      { color:'blue', text:'<strong>Bring this log to their next appointment</strong> so their doctor can review trends over time.' }
+    ]
+  };
+
+  document.getElementById('result-banner').innerHTML = banners[level];
+
+  const actionHtml = `
+    <div class="result-card">
+      <div class="rc-head">Recommended actions — ${now}</div>
+      <div class="rc-body">
+        ${actions[level].map(a => `<div class="action-item"><div class="action-dot ${a.color}"></div><div class="action-text">${a.text}</div></div>`).join('')}
+      </div>
+    </div>
+    <div class="result-card">
+      <div class="rc-head">When to call 911 immediately</div>
+      <div class="rc-body">
+        <div class="action-item"><div class="action-dot red"></div><div class="action-text">They cannot breathe properly or their lips are turning blue</div></div>
+        <div class="action-item"><div class="action-dot red"></div><div class="action-text">They fell and may have hit their head</div></div>
+        <div class="action-item"><div class="action-dot red"></div><div class="action-text">They are a danger to themselves or others</div></div>
+        <div class="action-item"><div class="action-dot red"></div><div class="action-text">High fever (over 103°F / 39.4°C) with confusion</div></div>
+        <div class="action-item"><div class="action-dot red"></div><div class="action-text">Sudden onset of inability to speak or move normally</div></div>
+      </div>
+    </div>`;
+
+  document.getElementById('action-content').innerHTML = actionHtml;
+
+  // Populate doctor note
+  const levelLabels = { red:'Urgent — signs of delirium with concerning symptoms', amber:'Possible delirium — medical evaluation recommended', green:'No current signs of delirium' };
+  const qs = [
+    `Sudden onset: ${A['q1'] || 'not answered'}`,
+    `Attention difficulty: ${A['q2'] || 'not answered'}`,
+    `Disorganized thinking: ${A['q3'] || 'not answered'}`,
+    `Alertness altered: ${A['q4'] || 'not answered'}`,
+    `Fluctuating: ${A['q5'] || 'not answered'}`
+  ];
+  const urgFlags = Object.keys(multiA).filter(k => k.startsWith('urg_') && !k.includes('none')).join(', ') || 'none noted';
+  const causes = Object.keys(multiA).filter(k => k.startsWith('cause_') && !k.includes('unknown')).join(', ') || 'unknown';
+
+  const noteText = `Delirium Family Check-In — ${now}
+Result: ${levelLabels[level]}
+
+FAM-CAM responses:
+${qs.join('\n')}
+
+Urgency flags: ${urgFlags}
+Possible causes identified: ${causes}
+
+Notes from caregiver:
+[add your own observations here]
+
+Prepared using the UArizona College of Medicine – Phoenix Delirium Family Guide`;
+
+  document.getElementById('doctor-note').value = noteText;
+
+  renderLog();
+}
+
+function renderLog() {
+  const el = document.getElementById('log-list');
+  if (logEntries.length === 0) {
+    el.innerHTML = '<div class="empty-log">No entries yet. Save today\'s check-in to start tracking.</div>';
+  } else {
+    el.innerHTML = logEntries.map(e => `
+      <div class="log-entry">
+        <div>
+          <div class="log-date">${e.date}</div>
+          <div class="log-note">${e.note}</div>
+        </div>
+        <span class="log-level ${e.level}">${e.label}</span>
+      </div>`).join('');
+  }
+}
+
+function saveToLog() {
+  const level = getRiskLevel();
+  const labels = { red:'Urgent', amber:'Monitor', green:'Clear' };
+  const notes = { red:'Signs of delirium with urgent flags', amber:'Possible delirium signs', green:'No current signs' };
+  logEntries.unshift({
+    date: new Date().toLocaleDateString('en-US', { month:'short', day:'numeric', hour:'numeric', minute:'2-digit' }),
+    level,
+    label: labels[level],
+    note: notes[level]
+  });
+  switchTab('log');
+  renderLog();
+}
+
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById('tab-' + name).classList.add('active');
+}
+
+function copyNote() {
+  const text = document.getElementById('doctor-note').value;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.getElementById('copy-note-btn');
+    btn.textContent = 'Copied!';
+    btn.classList.add('copied');
+    setTimeout(() => {
+      btn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg> Copy for doctor visit';
+      btn.classList.remove('copied');
+    }, 2000);
+  });
+}
+
+function resetAll() {
+  Object.keys(A).forEach(k => delete A[k]);
+  Object.keys(multiA).forEach(k => delete multiA[k]);
+  document.querySelectorAll('.opt').forEach(b => b.classList.remove('sel'));
+  document.querySelectorAll('.q-card').forEach(c => c.classList.remove('answered'));
+  document.getElementById('result-banner').innerHTML = '';
+  document.getElementById('action-content').innerHTML = '';
+  go(1);
+}
+</script>
+</body>
+</html>
